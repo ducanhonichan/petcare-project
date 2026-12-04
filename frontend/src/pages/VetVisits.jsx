@@ -6,6 +6,7 @@ import './VetVisits.css'
 
 const emptyForm = {
   visit_date: '',
+  next_visit_date: '',
   clinic: '',
   reason: '',
   diagnosis: '',
@@ -80,10 +81,15 @@ function PetVisitHistory({ petId }) {
   function handleSubmit(event) {
     event.preventDefault()
     if (pendingAction) return
+    if (form.next_visit_date && form.next_visit_date < form.visit_date) {
+      setActionError('Follow-up date cannot be before the visit date.')
+      return
+    }
     void runAction('save', async () => {
       await createVetVisit(petId, {
         ...form,
         cost: form.cost === '' ? null : Number(form.cost),
+        next_visit_date: form.next_visit_date || null,
       })
       setForm(emptyForm)
       setShowForm(false)
@@ -126,6 +132,12 @@ function PetVisitHistory({ petId }) {
               <label>Visit Date
                 <input name="visit_date" type="date" required min="1000-01-01"
                   max="9999-12-31" value={form.visit_date} onChange={updateField} />
+              </label>
+              <label>Follow-up Date (optional)
+                <input name="next_visit_date" type="date" min={form.visit_date || '1000-01-01'}
+                  max="9999-12-31" value={form.next_visit_date} onChange={updateField}
+                  aria-describedby="follow-up-help" />
+                <small id="follow-up-help">On or after the visit date. Leave blank if no follow-up is planned.</small>
               </label>
               <label>Clinic
                 <input name="clinic" maxLength={255} value={form.clinic} onChange={updateField} />
@@ -181,6 +193,7 @@ function PetVisitHistory({ petId }) {
                   </button>
                 </div>
                 <dl className="vet-details">
+                  {visit.next_visit_date && <><dt>Follow-up</dt><dd><time dateTime={visit.next_visit_date}>{visit.next_visit_date}</time></dd></>}
                   <dt>Reason</dt><dd>{visit.reason || '—'}</dd>
                   <dt>Diagnosis</dt><dd>{visit.diagnosis || '—'}</dd>
                   <dt>Cost</dt><dd>{visit.cost == null ? '—' : `${currency.format(visit.cost)} VND`}</dd>

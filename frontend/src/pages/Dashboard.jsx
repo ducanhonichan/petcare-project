@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import StateDisplay from '../components/StateDisplay'
 import Icon from '../components/Icon'
+import FollowUpReminders from '../components/FollowUpReminders'
 import { useSessionUser } from '../auth/session'
 
 import { API_BASE } from '../api/config'
@@ -166,6 +167,8 @@ function Dashboard() {
           <p>Vaccination reminders are not available yet.</p>
         )}
       </section>
+
+      <FollowUpReminders />
 
       <section className="dashboard-section">
         <h2>Recent Activities</h2>
