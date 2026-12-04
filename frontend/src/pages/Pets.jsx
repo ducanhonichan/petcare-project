@@ -461,7 +461,7 @@ function Pets() {
       {/* PET DETAILS */}
       {selectedPet && (
         <div className="add-pet-form">
-          <h2>Pet Details</h2>
+          <h2>Pet Details · {selectedPet.name}</h2>
           <PetHealthSummary key={selectedPet.id} petId={selectedPet.id} />
 
           <div className="pet-detail-content">
