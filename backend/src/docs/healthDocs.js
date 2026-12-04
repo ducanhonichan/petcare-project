@@ -1,4 +1,4 @@
-// T39/T40: OpenAPI description of the health endpoints.
+// T39: OpenAPI description of the health endpoints.
 // Merged into the main spec by openapi.js.
 
 const err = (description, example) => ({
@@ -33,7 +33,7 @@ const R404Pet = err(
 const tags = [
   {
     name: 'Health',
-    description: 'Weight change alert, health summary and a printable health record',
+    description: 'Weight change alert and pet health summary',
   },
 ];
 
@@ -47,6 +47,7 @@ const paths = {
         '- `NOT_ENOUGH_DATA`: fewer than two records (`reason` = `NO_RECORDS` or `ONE_RECORD`), or the two records are more than 60 days apart (`FAR_APART`).',
         '- `STABLE`: the change is smaller than the threshold.',
         '- `CHANGED`: the change is at least `threshold` percent. `severity` is `NOTICE`, or `WARNING` from twice the threshold.',
+        'Alert decisions use the unrounded percentage; change_percent is rounded to one decimal for display only.',
         '- `GROWING`: a pet younger than 12 months that gained weight (normal growth, no alert). Weight loss in a young pet is still `CHANGED`.',
         '',
         'This is only a hint to talk to a vet, not a diagnosis.',

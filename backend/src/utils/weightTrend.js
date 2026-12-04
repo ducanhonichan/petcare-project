@@ -63,7 +63,8 @@ function analyzeWeightTrend(records, {
   };
   const gapDays = daysBetween(previous.measured_date, latest.measured_date);
   const changeKg = round(latest.weight_kg - previous.weight_kg, 2);
-  const changePercent = round((changeKg / previous.weight_kg) * 100, 1);
+  const rawChangePercent = (changeKg / previous.weight_kg) * 100;
+  const changePercent = round(rawChangePercent, 1);
   const direction = changeKg > 0 ? 'UP' : changeKg < 0 ? 'DOWN' : 'NONE';
 
   const result = {
@@ -78,9 +79,13 @@ function analyzeWeightTrend(records, {
 
   if (gapDays > MAX_GAP_DAYS) return { ...result, reason: 'FAR_APART' };
 
-  const absolute = Math.abs(changePercent);
+  // Round only the displayed percentage, not the alert decision. A 9.96%
+  // change must not cross a 10% threshold just because it displays as 10.0%.
+  const absolute = Math.abs(rawChangePercent);
+  const reaches = (threshold) => absolute >= threshold ||
+    Math.abs(absolute - threshold) <= Number.EPSILON * Math.max(1, absolute, threshold) * 4;
 
-  if (absolute < thresholdPercent) return { ...result, status: 'STABLE' };
+  if (!reaches(thresholdPercent)) return { ...result, status: 'STABLE' };
 
   const young =
     birthDate && monthsBetween(birthDate, latest.measured_date) < YOUNG_MONTHS;
@@ -90,7 +95,7 @@ function analyzeWeightTrend(records, {
   return {
     ...result,
     status: 'CHANGED',
-    severity: absolute >= thresholdPercent * 2 ? 'WARNING' : 'NOTICE',
+    severity: reaches(thresholdPercent * 2) ? 'WARNING' : 'NOTICE',
   };
 }
 

@@ -68,6 +68,20 @@ test('weight trend rules (R9)', async (t) => {
     assert.equal(loss.gap_days, 9);
   });
 
+  await t.test('rounding the displayed percentage does not cross alert thresholds', () => {
+    const analyze = (latest, options) => analyzeWeightTrend([
+      w(latest, '2026-11-10'), w('25.00', '2026-11-01'),
+    ], options);
+    assert.equal(analyze('27.49').change_percent, 10); // actual 9.96%
+    assert.equal(analyze('27.49').status, 'STABLE');
+    assert.equal(analyze('22.51').status, 'STABLE');
+    assert.equal(analyze('29.99').severity, 'NOTICE'); // actual 19.96%
+    assert.equal(analyze('20.01').severity, 'NOTICE');
+    assert.equal(analyze('30.00').severity, 'WARNING');
+    assert.equal(analyze('27.51', { thresholdPercent: 10.02 }).status, 'CHANGED');
+    assert.equal(analyze('27.51', { thresholdPercent: 10.05 }).status, 'STABLE');
+  });
+
   await t.test('no change, equal weights', () => {
     const same = analyzeWeightTrend([w('5.00', '2026-11-10'), w('5.00', '2026-11-01')]);
     assert.equal(same.status, 'STABLE');
