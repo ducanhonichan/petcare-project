@@ -2,11 +2,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import StateDisplay from '../components/StateDisplay'
+import Icon from '../components/Icon'
+import { useSessionUser } from '../auth/session'
 
 import { API_BASE } from '../api/config'
 import { clearSession } from '../auth/session'
 
 function Dashboard() {
+  const user = useSessionUser()
   const navigate = useNavigate()
   const { reminders, retryReminders } = useOutletContext()
   const [summary, setSummary] = useState(null)
@@ -70,19 +73,19 @@ function Dashboard() {
       title: 'Total Pets',
       value: summary?.totalPets,
       description: 'Pets in your care',
-      icon: '🐾',
+      icon: 'paw',
     },
     {
       title: 'Weight Records',
       value: summary?.totalWeights,
       description: 'Total recorded weight measurements',
-      icon: '⚖️',
+      icon: 'chart',
     },
     {
       title: 'Vet Visits',
       value: summary?.totalVisits,
       description: 'Total recorded veterinary visits',
-      icon: '🩺',
+      icon: 'heart',
     },
   ]
 
@@ -90,8 +93,9 @@ function Dashboard() {
     <div className="dashboard-page">
       <div className="dashboard-header">
         <div>
+          <p className="eyebrow">YOUR CARE COMPANION</p>
           <h1>Dashboard</h1>
-          <p>An overview of your pets' health and activities.</p>
+          <p>Welcome back{user?.name ? `, ${user.name}` : ''}. Here is how your pets are doing.</p>
         </div>
 
         <Link to="/pets" className="dashboard-action">
@@ -121,10 +125,10 @@ function Dashboard() {
           />
         </section>
       ) : (
-        <div className="dashboard-grid">
+        <div className="dashboard-grid dashboard-grid--stats">
           {summaryCards.map((card) => (
             <div className="dashboard-card" key={card.title}>
-              <div className="dashboard-card-icon">{card.icon}</div>
+              <div className="dashboard-card-icon"><Icon name={card.icon} /></div>
               <h3>{card.title}</h3>
               <strong>{card.value}</strong>
               <p>{card.description}</p>
