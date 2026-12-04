@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import StateDisplay from '../components/StateDisplay'
 import PetAvatar from '../components/PetAvatar'
 import PetPhotoUpload from '../components/PetPhotoUpload'
+import PetHealthSummary from '../components/PetHealthSummary'
 
 import { API_BASE } from '../api/config'
 
@@ -461,6 +462,7 @@ function Pets() {
       {selectedPet && (
         <div className="add-pet-form">
           <h2>Pet Details</h2>
+          <PetHealthSummary key={selectedPet.id} petId={selectedPet.id} />
 
           <div className="pet-detail-content">
             <div className="pet-detail-avatar">

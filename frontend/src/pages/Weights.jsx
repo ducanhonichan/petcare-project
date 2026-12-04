@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import StateDisplay from '../components/StateDisplay'
 import WeightChart from '../components/WeightChart'
+import WeightTrend from '../components/WeightTrend'
 
 import { API_BASE } from '../api/config'
 
@@ -280,6 +281,8 @@ function PetWeights({ petId }) {
         Track and manage your pet&apos;s weight history.
         Pet ID: {petId}
       </p>
+
+      <WeightTrend petId={petId} refresh={reload} />
 
       <section className="weights-card">
         <h2>
