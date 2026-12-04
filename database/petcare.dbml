@@ -87,6 +87,7 @@ Table vet_visits {
   diagnosis text
   cost decimal(12,2)
   note text
+  next_visit_date date [note: 'T38: optional follow-up (re-check) date']
 }
 
 Ref: vet_visits.pet_id > pets.id

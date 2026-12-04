@@ -4,6 +4,7 @@ const cron = require('node-cron');
 const nodemailer = require('nodemailer');
 const pool = require('../config/db');
 const { getLatestDoses } = require('../services/reminders.service');
+const { getLatestFollowUps } = require('../services/followUps.service');
 const { dateInZone, createDeliveryStore, runReminderEmails } = require('../services/reminderEmails.service');
 
 function required(name) {
@@ -52,7 +53,7 @@ async function main() {
         );
         return users;
       },
-      getLatestDoses, dryRun, store, from, frontendUrl, timezone,
+      getLatestDoses, getFollowUps: getLatestFollowUps, dryRun, store, from, frontendUrl, timezone,
       sendMail: (message) => transport.sendMail(message),
       onError: (details) => console.error('Reminder delivery failed', details),
     });

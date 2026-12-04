@@ -533,6 +533,7 @@ const openapi = {
           diagnosis: 'Healthy',
           cost: 250000,
           note: 'Annual checkup',
+          next_visit_date: '2026-08-10',
         }),
         responses: {
           201: jsonResponse(
@@ -547,7 +548,7 @@ const openapi = {
             { message: 'Veterinary visit created', id: 7 }
           ),
           400: errorResponse(
-            'Invalid visit_date, invalid cost, or a text field that is too long',
+            'Invalid visit_date, invalid next_visit_date (or before visit_date), invalid cost, or a text field that is too long',
             'A valid visit_date (YYYY-MM-DD) is required'
           ),
           401: R401,
@@ -864,6 +865,37 @@ const openapi = {
         },
       },
     },
+    '/api/reminders/follow-ups': {
+      get: {
+        tags: ['Reminders'],
+        summary: 'Vet follow-up reminders for all my pets',
+        description: [
+          'Follow-up (re-check) dates set on vet visits, grouped like `/api/reminders/upcoming`:',
+          '`OVERDUE`, `DUE_SOON` (today or inside the window) and `LATER`.',
+          '',
+          'Only the **latest visit** of each pet counts (rule R8): when the pet has a newer visit, the older follow-up is considered done.',
+          'The window is `days` if given, otherwise the `remind_before_days` of my profile.',
+        ].join('\n'),
+        security: auth,
+        parameters: [
+          {
+            name: 'days',
+            in: 'query',
+            required: false,
+            description: 'Reminder window in days (1 to 365)',
+            schema: { type: 'integer', minimum: 1, maximum: 365, example: 30 },
+          },
+        ],
+        responses: {
+          200: jsonResponse('Follow-up reminders', ref('FollowUpsResponse')),
+          400: errorResponse(
+            'days is not a whole number from 1 to 365',
+            'days must be a whole number from 1 to 365'
+          ),
+          401: R401,
+        },
+      },
+    },
   },
 
   components: {
@@ -1046,6 +1078,13 @@ const openapi = {
             example: '250000.00',
           },
           note: { type: 'string', nullable: true },
+          next_visit_date: {
+            type: 'string',
+            format: 'date',
+            nullable: true,
+            description: 'Follow-up (re-check) date, null when none',
+            example: '2026-08-10',
+          },
         },
       },
       VetVisitInput: {
@@ -1065,6 +1104,13 @@ const openapi = {
             example: 250000,
           },
           note: { type: 'string', nullable: true },
+          next_visit_date: {
+            type: 'string',
+            format: 'date',
+            nullable: true,
+            description: 'Optional follow-up date. Must be a real date on or after visit_date. null or an empty string means no follow-up.',
+            example: '2026-08-10',
+          },
         },
       },
       AdminUser: {
@@ -1203,6 +1249,43 @@ const openapi = {
           overdue: { type: 'array', items: ref('ReminderItem') },
           due_soon: { type: 'array', items: ref('ReminderItem') },
           later: { type: 'array', items: ref('ReminderItem') },
+        },
+      },
+      FollowUpItem: {
+        type: 'object',
+        properties: {
+          visit_id: { type: 'integer', example: 7 },
+          pet_id: { type: 'integer', example: 4 },
+          pet_name: { type: 'string', example: 'Milo' },
+          visit_date: { type: 'string', format: 'date', example: '2026-07-10' },
+          next_visit_date: { type: 'string', format: 'date', example: '2026-08-10' },
+          clinic: { type: 'string', nullable: true },
+          reason: { type: 'string', nullable: true },
+          status: { type: 'string', enum: ['OVERDUE', 'DUE_SOON', 'LATER'] },
+          days_until_due: {
+            type: 'integer',
+            description: 'Negative when the follow-up date has passed',
+            example: 3,
+          },
+        },
+      },
+      FollowUpsResponse: {
+        type: 'object',
+        properties: {
+          today: { type: 'string', format: 'date' },
+          remind_before_days: { type: 'integer', example: 7 },
+          summary: {
+            type: 'object',
+            properties: {
+              overdue: { type: 'integer' },
+              due_soon: { type: 'integer' },
+              later: { type: 'integer' },
+              total: { type: 'integer' },
+            },
+          },
+          overdue: { type: 'array', items: ref('FollowUpItem') },
+          due_soon: { type: 'array', items: ref('FollowUpItem') },
+          later: { type: 'array', items: ref('FollowUpItem') },
         },
       },
     },

@@ -33,6 +33,7 @@ information is available online and can be tried live in **Swagger UI**.
 | R5 | Only the latest dose of each (pet, vaccine type) pair is used for reminders. |
 | R6 | Pets are soft-deleted and excluded from lists, dashboard and reminders. |
 | R7 | Banned users cannot log in; admins cannot be banned. |
+| R8 | An optional vet follow-up date must be on or after its visit date. Only the latest visit of each active pet counts, ordered by visit date then ID; a newer visit without a follow-up clears the previous reminder. |
 
 ## 3. Endpoint overview
 
@@ -65,6 +66,7 @@ information is available online and can be tried live in **Swagger UI**.
 | PUT | `/api/vaccinations/{id}` | User | Update a vaccination |
 | DELETE | `/api/vaccinations/{id}` | User | Delete a vaccination |
 | GET | `/api/reminders/upcoming` | User | Vaccination reminders for all my pets |
+| GET | `/api/reminders/follow-ups` | User | Vet follow-up reminders for all my pets |
 | GET | `/api/admin/users` | Admin | List all users |
 | PUT | `/api/admin/users/{id}/status` | Admin | Ban or unban a user |
 | GET | `/api/admin/vaccine-types` | Admin | List all vaccine types (including hidden) |
@@ -735,7 +737,7 @@ Veterinary visit history of a pet.
 
 **Vet visit history of a pet** · Auth: Bearer token
 
-Newest visit first.
+Newest visit first. Each item also returns nullable `next_visit_date` as `YYYY-MM-DD`; null means no follow-up.
 
 **Parameters**
 
@@ -769,6 +771,10 @@ Response fields (200, each item):
 #### `POST /api/pets/{petId}/visits`
 
 **Add a vet visit** · Auth: Bearer token
+
+Optional `next_visit_date` is a real `YYYY-MM-DD` date on or after `visit_date`.
+Omitted, null or an empty string means no follow-up. An invalid value returns 400
+with `next_visit_date must be a valid date (YYYY-MM-DD) on or after visit_date`.
 
 **Parameters**
 
@@ -1085,6 +1091,31 @@ Response fields (200):
 | `due_soon` | array of object | no |  |
 | `later` | array of object | no |  |
 
+
+#### `GET /api/reminders/follow-ups`
+
+**Vet follow-up reminders for all my pets** · Auth: Bearer token
+
+Only active pets owned by the caller are included. Rule R8 selects the latest
+visit of each pet by `visit_date DESC, id DESC`, then excludes visits without a
+follow-up. Thus a newer visit without `next_visit_date` closes the older reminder.
+
+Optional query parameter `days` is a whole number from 1 to 365. If omitted,
+the caller's `remind_before_days` is used. Classification is the same as vaccination
+reminders: `OVERDUE` before today, `DUE_SOON` from today through the window's last
+day, and `LATER` after the window.
+
+Response 200 contains `today`, `remind_before_days`, `summary` (overdue, due_soon,
+later, total counts), and `overdue`, `due_soon`, `later` arrays. Each item contains
+`visit_id`, `pet_id`, `pet_name`, `visit_date`, `next_visit_date`, nullable `clinic`
+and `reason`, `status`, and `days_until_due`. Dates are `YYYY-MM-DD` strings.
+An empty result has zero counts and empty arrays. Invalid `days` returns 400
+`{"message":"days must be a whole number from 1 to 365"}`; missing or invalid
+authentication returns 401. The existing `/upcoming` response remains unchanged.
+
+Before deploying this backend, run `database/003_vet_followup.sql` once in the
+correct schema; skip it if `vet_visits.next_visit_date` already exists. No frontend
+follow-up input or display is added by T38; use the API or Swagger for now.
 
 ### Admin
 

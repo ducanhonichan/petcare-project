@@ -15,7 +15,8 @@ async function checkPetOwnership(petId, userId) {
 async function getVisitsByPet(petId) {
   const [rows] = await pool.query(
     `SELECT id, pet_id, DATE_FORMAT(visit_date, '%Y-%m-%d') AS visit_date, clinic,
-            reason, diagnosis, cost, note
+            reason, diagnosis, cost, note,
+            DATE_FORMAT(next_visit_date, '%Y-%m-%d') AS next_visit_date
      FROM vet_visits
      WHERE pet_id = ?
      ORDER BY visit_date DESC, id DESC`,
@@ -34,12 +35,13 @@ async function createVisit(petId, data) {
     diagnosis,
     cost,
     note,
+    next_visit_date,
   } = data;
 
   const [result] = await pool.query(
     `INSERT INTO vet_visits
-      (pet_id, visit_date, clinic, reason, diagnosis, cost, note)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      (pet_id, visit_date, clinic, reason, diagnosis, cost, note, next_visit_date)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       petId,
       visit_date,
@@ -48,6 +50,7 @@ async function createVisit(petId, data) {
       diagnosis?.trim() || null,
       cost ?? null,
       note?.trim() || null,
+      next_visit_date || null,
     ]
   );
 

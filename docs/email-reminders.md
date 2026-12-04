@@ -53,3 +53,12 @@ npm run test:reminders
 ```
 
 Các ca kiểm thử dùng transport giả lập, thư mục tạm và dữ liệu giả lập. Chúng kiểm tra ranh giới ngày, quyền người nhận, cửa sổ nhắc riêng, chạy lại sau restart, hai lần chạy đồng thời và lỗi SMTP của một người không cản người còn lại.
+
+## T38 Vet follow-up visits in the same email
+
+A vet visit can now carry an optional `next_visit_date` (follow-up / re-check). The morning job also reads `getLatestFollowUps` (`backend/src/services/followUps.service.js`) and applies the same "due soon" rule as for vaccinations (rule R8: only the latest visit of each pet counts; an older follow-up is done once the pet has a newer visit).
+
+- One email per owner per day still applies. Vaccinations and follow-ups share it.
+- Subject: `PetCare — Vaccinations due soon` (vaccinations only), `PetCare — Vet follow-up due soon` (follow-ups only), `PetCare — Health reminders` (both).
+- The dry-run summary now also prints `followUpCount`.
+- Before using it, run `database/003_vet_followup.sql` once so the column exists.
