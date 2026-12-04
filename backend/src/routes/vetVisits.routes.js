@@ -2,6 +2,8 @@
 const express = require('express');
 const requireAuth = require('../middleware/requireAuth');
 
+const { isValidDate } = require('../utils/dates');
+
 const {
   checkPetOwnership,
   getVisitsByPet,
@@ -50,6 +52,9 @@ router.post('/:petId/visits', async (req, res, next) => {
   try {
     const { visit_date, clinic, reason, diagnosis, cost, note } =
       req.body || {};
+    // T38: optional follow-up date. null or '' means "no follow-up".
+    const next_visit_date =
+      (req.body || {}).next_visit_date === '' ? null : (req.body || {}).next_visit_date;
 
     const validDate =
       typeof visit_date === 'string' &&
@@ -61,6 +66,15 @@ router.post('/:petId/visits', async (req, res, next) => {
     if (!validDate) {
       return res.status(400).json({
         message: 'A valid visit_date (YYYY-MM-DD) is required',
+      });
+    }
+
+    // R8: a follow-up cannot be before the visit it belongs to (same idea as R3)
+    if (next_visit_date != null && (
+      !isValidDate(next_visit_date) || next_visit_date < visit_date
+    )) {
+      return res.status(400).json({
+        message: 'next_visit_date must be a valid date (YYYY-MM-DD) on or after visit_date',
       });
     }
 
@@ -91,6 +105,7 @@ router.post('/:petId/visits', async (req, res, next) => {
       diagnosis,
       cost,
       note,
+      next_visit_date,
     });
 
     res.status(201).json({

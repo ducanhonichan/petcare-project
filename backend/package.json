@@ -14,7 +14,8 @@
     "test:photos-dashboard": "node --test test/photos-dashboard.test.js",
     "test:admin": "node --test test/admin.test.js",
     "test:validation": "node --test test/validation.test.js",
-    "test:weights": "node --test test/weights.test.js"
+    "test:weights": "node --test test/weights.test.js",
+    "test:followups": "node --test test/followups.test.js"
   },
   "keywords": [],
   "author": "",

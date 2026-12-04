@@ -46,11 +46,11 @@ function createDeliveryStore(directory) {
 
 // Dependencies keep delivery tests independent of SMTP and live database writes.
 async function runReminderEmails({
-  listUsers, getLatestDoses, sendMail, store, from, frontendUrl, timezone,
-  dryRun = true, now = new Date(), onError = () => {},
+  listUsers, getLatestDoses, getFollowUps = async () => [], sendMail, store, from,
+  frontendUrl, timezone, dryRun = true, now = new Date(), onError = () => {},
 }) {
   const today = dateInZone(now, timezone);
-  const summary = { today, dryRun, eligibleUsers: 0, doseCount: 0, sent: 0, skipped: 0, failed: 0 };
+  const summary = { today, dryRun, eligibleUsers: 0, doseCount: 0, followUpCount: 0, sent: 0, skipped: 0, failed: 0 };
   const users = await listUsers();
 
   for (const user of users) {
@@ -59,10 +59,15 @@ async function runReminderEmails({
       const upcoming = doses.filter((dose) =>
         classify(dose.next_due_date, today, user.remind_before_days).status === 'DUE_SOON'
       );
-      if (!upcoming.length) continue;
+      // T38: vet follow-up visits use the same "due soon" rule as vaccinations
+      const followUps = (await getFollowUps(user.id)).filter((visit) =>
+        classify(visit.next_visit_date, today, user.remind_before_days).status === 'DUE_SOON'
+      );
+      if (!upcoming.length && !followUps.length) continue;
 
       summary.eligibleUsers += 1;
       summary.doseCount += upcoming.length;
+      summary.followUpCount += followUps.length;
       if (dryRun) continue;
 
       if (!await store.claim(user.id, today)) {
@@ -70,16 +75,28 @@ async function runReminderEmails({
         continue;
       }
 
-      const lines = upcoming.map((dose) =>
-        `- ${dose.pet_name}: ${dose.vaccine_name} — due ${dose.next_due_date}`
-      );
+      const sections = [];
+      if (upcoming.length) {
+        sections.push('These vaccinations are due soon:', ...upcoming.map((dose) =>
+          `- ${dose.pet_name}: ${dose.vaccine_name} — due ${dose.next_due_date}`
+        ), '');
+      }
+      if (followUps.length) {
+        sections.push('These vet follow-up visits are coming up:', ...followUps.map((visit) =>
+          `- ${visit.pet_name}: follow-up on ${visit.next_visit_date}` +
+          (visit.clinic ? ` (${visit.clinic})` : '')
+        ), '');
+      }
       const text = [
-        `Hi ${user.name},`, '', 'These vaccinations are due soon:', ...lines, '',
-        `Open PetCare to check your vaccination records: ${frontendUrl}`, '', 'PetCare',
+        `Hi ${user.name},`, '', ...sections,
+        `Open PetCare to check your pet health records: ${frontendUrl}`, '', 'PetCare',
       ].join('\n');
+      const subject = !followUps.length ? 'PetCare — Vaccinations due soon'
+        : !upcoming.length ? 'PetCare — Vet follow-up due soon'
+        : 'PetCare — Health reminders';
 
       try {
-        await sendMail({ from, to: { address: user.email }, subject: 'PetCare — Vaccinations due soon', text });
+        await sendMail({ from, to: { address: user.email }, subject, text });
       } catch (error) {
         await store.complete(user.id, today, 'failed');
         throw error;
