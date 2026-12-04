@@ -46,6 +46,9 @@ app.use('/api/species', speciesRouter);
 app.use('/api/pets', weightsRouter);
 app.use('/api/pets', vetVisitsRouter);
 
+// T39: weight trend alert and health summary
+app.use('/api/pets', require('./src/routes/health.routes'));
+
 // T18: vaccine types + vaccination history (paths are written inside the router)
 app.use('/api', vaccinationsRouter);
 

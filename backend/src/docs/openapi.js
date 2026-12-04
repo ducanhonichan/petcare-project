@@ -1292,4 +1292,10 @@ const openapi = {
   },
 };
 
+// T39: weight trend and health summary
+const health = require('./healthDocs');
+openapi.tags.push(...health.tags);
+Object.assign(openapi.paths, health.paths);
+Object.assign(openapi.components.schemas, health.schemas);
+
 module.exports = openapi;

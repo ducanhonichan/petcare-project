@@ -34,6 +34,7 @@ information is available online and can be tried live in **Swagger UI**.
 | R6 | Pets are soft-deleted and excluded from lists, dashboard and reminders. |
 | R7 | Banned users cannot log in; admins cannot be banned. |
 | R8 | An optional vet follow-up date must be on or after its visit date. Only the latest visit of each active pet counts, ordered by visit date then ID; a newer visit without a follow-up clears the previous reminder. |
+| R9 | Compare the two latest weight records only when at most 60 days apart. Default threshold is 10%; twice the threshold is a warning. Gains above threshold under 12 months are labeled GROWING by the project rule; losses remain eligible for an alert. This is not a diagnosis. |
 
 ## 3. Endpoint overview
 
@@ -54,6 +55,8 @@ information is available online and can be tried live in **Swagger UI**.
 | PUT | `/api/pets/{id}` | User | Replace the details of a pet |
 | DELETE | `/api/pets/{id}` | User | Delete a pet (soft delete) |
 | GET | `/api/pets/{petId}/weights` | User | Weight history of a pet |
+| GET | `/api/pets/{petId}/weight-trend` | User | Compare the two latest weights |
+| GET | `/api/pets/{petId}/health-summary` | User | Pet health overview and attention items |
 | POST | `/api/pets/{petId}/weights` | User | Add a weight measurement |
 | PUT | `/api/pets/{petId}/weights/{weightId}` | User | Update a weight measurement |
 | DELETE | `/api/pets/{petId}/weights/{weightId}` | User | Delete a weight measurement |
@@ -728,6 +731,49 @@ Example `200` response:
 }
 ```
 
+
+### Health
+
+#### `GET /api/pets/{petId}/weight-trend`
+
+Bearer authentication and ownership of an active pet are required. `petId` must
+be a positive integer. Optional `threshold` is a number from 1 to 100 (percent),
+default 10. An invalid ID or threshold returns 400; missing/invalid authentication
+returns 401; an absent, deleted or another owner's pet returns 404.
+
+Response 200 contains `status`, nullable `reason`, `severity`, `direction`,
+`threshold_percent`, `change_kg`, `change_percent`, `gap_days`, `latest` and
+`previous`. Weight points contain numeric `weight_kg` and `measured_date`
+(`YYYY-MM-DD`). Statuses are:
+
+- `NOT_ENOUGH_DATA`: `NO_RECORDS`, `ONE_RECORD`, or `FAR_APART` (over 60 days).
+- `STABLE`: absolute percentage change below the threshold.
+- `CHANGED`: at/above threshold, with `NOTICE` or `WARNING` at twice threshold.
+- `GROWING`: gain at/above threshold when under 12 months at the latest record.
+
+Alert decisions use the unrounded percentage. `change_percent` is rounded to
+one decimal for display, so a displayed 10.0% can remain STABLE when the actual
+change is slightly below a 10% threshold. This is a project heuristic, not a
+clinical assessment.
+
+#### `GET /api/pets/{petId}/health-summary`
+
+The same active-pet ownership and ID checks apply (400/401/404). Response 200
+contains `today`, `remind_before_days`, `pet` (including nullable `age_months`),
+`weight` (latest measurement, days since it, and the default-threshold trend),
+`vaccinations` (summary counts, next_due, items), `vet` (last_visit, follow_up),
+`attention`, `needs_attention`, and `disclaimer`.
+
+Attention is sorted by HIGH, MEDIUM, LOW, then ascending date within a level.
+Overdue vaccinations/follow-ups are HIGH; due-soon items are MEDIUM. Weight
+warnings are HIGH and notices LOW, included only when the latest measurement
+is no more than 60 days old. Empty history returns null latest/previous values,
+zero vaccination counts and an empty attention list. Existing stored records
+are read only. Both endpoints are documented under the Swagger Health tag.
+
+No additional database migration is introduced by T39, but the T38 migration
+`database/003_vet_followup.sql` is required for the summary's visit/follow-up data.
+This API change does not add a frontend health-summary screen.
 
 ### Vet visits
 
