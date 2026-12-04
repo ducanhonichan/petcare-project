@@ -131,11 +131,11 @@ function PetVisitHistory({ petId }) {
             <fieldset className="vet-fields" disabled={pendingAction !== null}>
               <label>Visit Date
                 <input name="visit_date" type="date" required min="1000-01-01"
-                  max="9999-12-31" value={form.visit_date} onChange={updateField} />
+                  max="9999-12-31" value={form.visit_date} onChange={updateField} onInput={updateField} />
               </label>
               <label>Follow-up Date (optional)
                 <input name="next_visit_date" type="date" min={form.visit_date || '1000-01-01'}
-                  max="9999-12-31" value={form.next_visit_date} onChange={updateField}
+                  max="9999-12-31" value={form.next_visit_date} onChange={updateField} onInput={updateField}
                   aria-describedby="follow-up-help" />
                 <small id="follow-up-help">On or after the visit date. Leave blank if no follow-up is planned.</small>
               </label>
