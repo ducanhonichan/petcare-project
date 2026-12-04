@@ -5,8 +5,16 @@ const { DEFAULT_THRESHOLD_PERCENT } = require('../utils/weightTrend');
 const {
   getPetForHealth,
   getWeightTrend,
+  getWeightHistory,
   getHealthSummary,
 } = require('../services/health.service');
+const { getVaccinationsByPet } = require('../services/vaccinations.service');
+const { getVisitsByPet } = require('../services/vetVisits.service');
+const { buildHealthReport } = require('../services/healthReport.service');
+
+// Printable record limits (a pet with thousands of rows would give a huge file)
+const REPORT_MAX_WEIGHTS = 60;
+const REPORT_MAX_ROWS = 200;
 
 const router = express.Router();
 
@@ -66,6 +74,40 @@ router.get('/:petId/weight-trend', loadPet, async (req, res, next) => {
 router.get('/:petId/health-summary', loadPet, async (req, res, next) => {
   try {
     res.json(await getHealthSummary(req.pet, req.user.id));
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/pets/:petId/health-report.pdf
+// T40: printable health record to take to the vet or leave with a pet sitter.
+// The browser must send the Bearer token, so the frontend downloads it with fetch()
+// and saves the blob; a plain link cannot carry the token.
+router.get('/:petId/health-report.pdf', loadPet, async (req, res, next) => {
+  try {
+    const [summary, weights, vaccinations, visits] = await Promise.all([
+      getHealthSummary(req.pet, req.user.id),
+      getWeightHistory(req.pet.id, REPORT_MAX_WEIGHTS),
+      getVaccinationsByPet(req.pet.id),
+      getVisitsByPet(req.pet.id),
+    ]);
+
+    const pdf = await buildHealthReport({
+      pet: req.pet,
+      summary,
+      weights,
+      vaccinations: vaccinations.slice(0, REPORT_MAX_ROWS),
+      visits: visits.slice(0, REPORT_MAX_ROWS),
+      generatedAt: summary.today,
+    });
+
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="petcare-health-record-${req.pet.id}.pdf"`,
+      'Content-Length': pdf.length,
+      'Cache-Control': 'no-store',
+    });
+    res.send(pdf);
   } catch (error) {
     next(error);
   }

@@ -775,6 +775,23 @@ No additional database migration is introduced by T39, but the T38 migration
 `database/003_vet_followup.sql` is required for the summary's visit/follow-up data.
 This API change does not add a frontend health-summary screen.
 
+#### `GET /api/pets/{petId}/health-report.pdf`
+
+Same Bearer authentication, ID and active-pet ownership checks as the other Health
+endpoints (400/401/404). Response 200 is a PDF (`Content-Type: application/pdf`,
+`Content-Disposition: attachment; filename="petcare-health-record-{petId}.pdf"`,
+`Cache-Control: no-store`). Errors are the normal JSON `{ "message": "..." }`.
+
+Because the request needs the `Authorization` header, a plain link does not work:
+the frontend must call `fetch`, read the response as a blob and save it.
+
+The document contains the pet's details, the attention list, the weight history
+(latest 60 records), vaccinations and vet visits (up to 200 rows each). Costs are
+not printed, free text is cut to 400 characters, and every page has a footer with
+the report date, page number and a "not a diagnosis" line. It uses the bundled
+DejaVu Sans font (`backend/assets/fonts/`) so Vietnamese letters print correctly.
+No database migration is needed. This API change does not add a frontend button.
+
 ### Vet visits
 
 Veterinary visit history of a pet.
