@@ -1,4 +1,4 @@
-// T39: OpenAPI description of the health endpoints.
+// T39/T40: OpenAPI description of the health endpoints.
 // Merged into the main spec by openapi.js.
 
 const err = (description, example) => ({
@@ -33,7 +33,7 @@ const R404Pet = err(
 const tags = [
   {
     name: 'Health',
-    description: 'Weight change alert and pet health summary',
+    description: 'Weight change alert, health summary and a printable health record (PDF)',
   },
 ];
 
@@ -87,6 +87,31 @@ const paths = {
       parameters: [petIdParam],
       responses: {
         200: json('Health summary', ref('HealthSummary')),
+        400: R400Pet,
+        401: R401,
+        404: R404Pet,
+      },
+    },
+  },
+  '/api/pets/{petId}/health-report.pdf': {
+    get: {
+      tags: ['Health'],
+      summary: 'Printable health record of a pet (PDF)',
+      description: [
+        'A PDF to take to the vet or leave with a pet sitter: attention list, weight history (latest 60),',
+        'vaccinations and vet visits (up to 200 rows each). Costs are not printed. Long notes are shortened.',
+        '',
+        'The request needs the `Authorization` header, so a plain link or `<a href>` does not work.',
+        'The frontend should call it with `fetch`, read the response as a blob and save it.',
+        'Swagger UI cannot preview a PDF, use the download link in the response.',
+      ].join('\n'),
+      security: auth,
+      parameters: [petIdParam],
+      responses: {
+        200: {
+          description: 'The PDF file (`Content-Disposition: attachment`)',
+          content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+        },
         400: R400Pet,
         401: R401,
         404: R404Pet,

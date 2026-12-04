@@ -35,6 +35,20 @@ async function getRecentWeights(petId, limit) {
   return rows;
 }
 
+// Weight history for the printable record, newest first
+async function getWeightHistory(petId, limit) {
+  const [rows] = await pool.query(
+    `SELECT id, weight_kg, DATE_FORMAT(measured_at, '%Y-%m-%d') AS measured_date, note
+     FROM weight_logs
+     WHERE pet_id = ?
+     ORDER BY measured_at DESC, id DESC
+     LIMIT ?`,
+    [petId, limit]
+  );
+
+  return rows;
+}
+
 async function getLastVisit(petId) {
   const [rows] = await pool.query(
     `SELECT id, DATE_FORMAT(visit_date, '%Y-%m-%d') AS visit_date, clinic, reason,
@@ -163,6 +177,7 @@ module.exports = {
   DISCLAIMER,
   getPetForHealth,
   getRecentWeights,
+  getWeightHistory,
   getLastVisit,
   getWeightTrend,
   getHealthSummary,

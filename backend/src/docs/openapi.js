@@ -1292,7 +1292,7 @@ const openapi = {
   },
 };
 
-// T39: weight trend and health summary
+// T39/T40: weight trend, health summary and PDF record
 const health = require('./healthDocs');
 openapi.tags.push(...health.tags);
 Object.assign(openapi.paths, health.paths);
