@@ -7,6 +7,7 @@ PetCare là ứng dụng web quản lý hồ sơ thú cưng, lịch sử cân n�
 Cần Node.js tương thích với phiên bản Vite trong `frontend/package.json`, npm và MySQL 8.
 
 1. Dùng một schema MySQL riêng cho dự án. Với máy mới, tạo schema `petcare_db`, chạy `database/001_create_tables.sql` rồi chạy `database/002_seed_data.sql` nếu muốn nạp dữ liệu mẫu. Hai script mặc định chọn `petcare_db`. Khi dùng tên schema khác, đồng bộ tên trong script và cấu hình backend. Với cơ sở dữ liệu có sẵn, kiểm tra đúng schema trước khi chạy SQL.
+   Sau đó chạy `database/003_vet_followup.sql` một lần để thêm cột ngày tái khám. Với database có sẵn, kiểm tra cột `vet_visits.next_visit_date` trước: nếu đã có thì bỏ qua script này. Script mặc định chọn `petcare_db`; đổi đúng schema nếu môi trường dùng tên khác. Phải hoàn tất bước này **trước khi deploy backend T38**, vì API lịch khám và job email mới đều đọc cột này.
 2. Trong `backend/`, sao chép `.env.example` sang `.env` nếu chưa có. Điền các biến `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` và `JWT_SECRET` của môi trường local.
 3. Mở hai terminal ở thư mục gốc dự án. Trong terminal backend chạy:
 
