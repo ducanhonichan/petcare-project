@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getReminderCounts } from '../api/remindersApi'
 import { clearSession, getToken, useSessionUser } from '../auth/session'
 import Navbar from './Navbar'
@@ -52,10 +52,12 @@ function MainLayout() {
 
   return (
     <div className="main-layout">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar reminderCount={reminderCount} />
-      <main className="main-content">
+      <main className="main-content" id="main-content" tabIndex={-1}>
         <Outlet context={{ reminders, retryReminders }} />
       </main>
+      <footer className="site-footer"><div><strong>PetCare.</strong><span>A little care, every day.</span></div><p>Made for the pets you call family.</p><Link to="/pets">My Pets <span aria-hidden="true">↗</span></Link></footer>
     </div>
   )
 }

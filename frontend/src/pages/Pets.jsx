@@ -322,6 +322,7 @@ function Pets() {
     <div className="pets-page">
       <div className="pets-header">
         <div>
+          <p className="eyebrow">YOUR LITTLE FAMILY</p>
           <h1>My Pets</h1>
           <p>
             Manage your pets' profiles and health information.
