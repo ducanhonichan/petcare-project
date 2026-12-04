@@ -1,8 +1,11 @@
 # UI upgrade brief (T41)
 
 Goal: make PetCare look and feel modern (motion, more images) without making it slow, and show
-the new health features (`docs/health-api.md`). Lighthouse on the Dashboard is currently
-Performance 93, Accessibility 93, Best Practices 96, SEO 82. Keep Performance at 90 or more.
+the new health features (`docs/health-api.md`). The team's reported Lighthouse baseline
+on the Dashboard is Performance 93, Accessibility 93, Best Practices 96, SEO 82.
+This PR does not include the measurement artifact. Remeasure on the deployed page
+and save the report, URL, date and desktop settings before accepting the upgrade.
+The target is Performance 90 or more.
 
 No social network in this round. Only the visual upgrade and the health features.
 
@@ -10,7 +13,7 @@ No social network in this round. Only the visual upgrade and the health features
 
 - The Home page is only a title and a bullet list. It is the first page the teacher sees.
 - Styles are plain CSS (`src/App.css`, about 1000 lines). No animation or UI library is installed.
-- The only image asset is `src/assets/hero.png`.
+- The existing pet hero image is `src/assets/hero.png`; React/Vite starter SVGs also exist.
 - Pages: Home, Pets, Weights, Vet visits, Vaccinations, Dashboard, Profile, Admin, Login, Register.
 
 ## Rules

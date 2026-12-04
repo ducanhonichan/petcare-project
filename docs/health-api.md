@@ -7,9 +7,14 @@ already ends with `/api`, so the paths below are written without it.
 
 ## Database (once)
 
-Run `database/003_vet_followup.sql` on the database (TiDB Cloud). It adds one optional column,
+Check the target schema and run `database/003_vet_followup.sql` once on the database (TiDB Cloud).
+Skip it if `vet_visits.next_visit_date` already exists. The script selects `petcare_db`;
+adapt that schema name if needed. Run it before deploying the T38-or-newer backend.
+It adds one optional column,
 `vet_visits.next_visit_date`. Existing rows and the old API keep working. Then redeploy the
-backend (Render). `npm install` on Render adds `pdfkit` by itself.
+backend (Render). The configured build must install dependencies from the updated
+lockfile (`npm ci`, or `npm install`), including `pdfkit`. This guide does not add
+frontend controls by itself; the screens below are implementation work still to do.
 
 ## 1. Follow-up (re-check) date on a vet visit (T38)
 
@@ -39,6 +44,9 @@ Frontend work:
 
 Always show the line: "This is only a hint. Talk to a vet if you are worried."
 `direction` is `UP`, `DOWN` or `NONE`.
+Classification uses the unrounded percentage; `change_percent` is rounded for
+display only. Do not recompute status from the rounded value in the frontend.
+`GROWING` is a project heuristic, not confirmation that an animal is healthy.
 
 ## 3. Health summary of one pet (T39)
 
@@ -69,8 +77,10 @@ const url = URL.createObjectURL(await response.blob())
 const link = document.createElement('a')
 link.href = url
 link.download = `petcare-${petId}.pdf`
+document.body.appendChild(link)
 link.click()
-URL.revokeObjectURL(url)
+link.remove()
+setTimeout(() => URL.revokeObjectURL(url), 1000)
 ```
 
 Put a "Download health record" button on the pet card or on the summary. Show a spinner while it
@@ -86,7 +96,8 @@ vet visits (up to 200 rows). Costs are not printed.
 
 ## 5-minute smoke test (after the SQL and the redeploy)
 
-1. Swagger → login as `demo@petcare.com` → Authorize.
+1. Swagger → login with an online demo account → Authorize. Use a dedicated test
+   pet: creating a newer visit closes the previous follow-up under R8.
 2. `POST /api/pets/{petId}/visits` with `visit_date` today and `next_visit_date` in 3 days → 201.
    Send `next_visit_date` before `visit_date` → 400.
 3. `GET /api/reminders/follow-ups` → that visit is in `due_soon`.
