@@ -1,0 +1,24 @@
+.health-panel { margin: 20px 0; min-width: 0; overflow-wrap: anywhere; }
+.health-summary { padding: 20px; background: #f7f9f5; border: 1px solid #dce6e0; border-radius: 14px; }
+.health-summary > h3 { margin: 0 0 16px; color: #193c38; font-size: 22px; }
+.health-trend { padding: 18px; border-radius: 12px; border: 1px solid; margin: 12px 0; }
+.health-trend p { color: inherit; margin: 8px 0; font-size: 14px; }
+.health-trend small { display: block; line-height: 1.6; }
+.health-trend--stable { background: #edf7ee; color: #215c34; border-color: #b5d6bd; }
+.health-trend--notice { background: #fff6dd; color: #78500c; border-color: #dfbd6b; }
+.health-trend--warning { background: #fff0ed; color: #982f27; border-color: #dda59e; }
+.health-trend--neutral { background: #edf3f7; color: #385366; border-color: #bdcfdd; }
+.health-badge { display: inline-block; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+.health-badge--warning { background: #ffe4df; color: #982f27; }
+.health-badge--notice { background: #fff0c7; color: #78500c; }
+.health-badge--stable { background: #e1efdf; color: #215c34; }
+.health-attention { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 16px 0; }
+.health-attention li { display: grid; gap: 5px; padding: 12px; border-radius: 8px; background: #fff; font-size: 14px; font-weight: normal; color: #193c38; }
+.health-facts { margin: 18px 0; }
+.health-facts > div { padding: 12px 0; border-bottom: 1px solid #dce6e0; }
+.health-facts dt { font-size: 12px; color: #586c68; margin-bottom: 5px; }
+.health-facts dd { margin: 0; line-height: 1.6; font-weight: 600; font-size: 14px; }
+.health-links { display: flex; flex-wrap: wrap; gap: 14px; }
+.health-links a { color: #176b5b; font-size: 14px; }
+.health-disclaimer { font-size: 12px; }
+.health-refresh { padding: 10px 14px; color: #176b5b; background: #fff; border: 1px solid #b5cabe; border-radius: 8px; cursor: pointer; }
