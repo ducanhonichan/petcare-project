@@ -57,6 +57,7 @@ information is available online and can be tried live in **Swagger UI**.
 | GET | `/api/pets/{petId}/weights` | User | Weight history of a pet |
 | GET | `/api/pets/{petId}/weight-trend` | User | Compare the two latest weights |
 | GET | `/api/pets/{petId}/health-summary` | User | Pet health overview and attention items |
+| GET | `/api/pets/{petId}/health-report.pdf` | User | Download a printable health record |
 | POST | `/api/pets/{petId}/weights` | User | Add a weight measurement |
 | PUT | `/api/pets/{petId}/weights/{weightId}` | User | Update a weight measurement |
 | DELETE | `/api/pets/{petId}/weights/{weightId}` | User | Delete a weight measurement |

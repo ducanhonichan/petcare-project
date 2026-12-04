@@ -75,6 +75,11 @@ function buildHealthReport({ pet, summary, weights, vaccinations, visits, genera
       doc.text(facts.map(([label, value]) => `${label}: ${clip(value)}`).join('   |   '), { width });
       doc.text(`Report date: ${summary.today}`);
       doc.moveDown(0.8);
+      doc.fontSize(9).text(
+        'History limits: latest 60 weights and up to 200 vaccinations and vet visits each. Long text is shortened; costs are omitted.',
+        { width }
+      );
+      doc.moveDown(0.8);
 
       function heading(title) {
         if (doc.y + 70 > bottom()) doc.addPage();
